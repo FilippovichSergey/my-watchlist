@@ -4,6 +4,14 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.1.6] - 2026-12-19
+
+### Added
+- CI sends GitHub the backend's full dependency tree, so that Dependabot alerts also cover what Spring Boot brings along, such as Tomcat and Jackson; `pom.xml` alone does not name them.
+
+### Security
+- The other CI jobs run with a read-only token.
+
 ## [1.1.5] - 2026-12-19
 
 ### Security
