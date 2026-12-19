@@ -91,7 +91,8 @@ export async function proxyToBackend(
     cache: "no-store",
   });
   if (init.method !== "GET" && res.ok) {
-    revalidateTag(ENTRIES_TAG);
+    // expire 0: the next page load waits for fresh data, so the owner sees the change at once
+    revalidateTag(ENTRIES_TAG, { expire: 0 });
   }
   // A Response may not carry a body for these statuses
   const responseBody = [204, 205, 304].includes(res.status) ? null : await res.text();

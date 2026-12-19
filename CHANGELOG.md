@@ -4,6 +4,18 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-20
+
+### Changed
+- Next.js 15.5 to 16.5 (builds with Turbopack) and React 19.3. An admin write now expires the public cache with `{ expire: 0 }`, which keeps the owner's change visible on the very next page load; the new default would have shown the old copy once more.
+- The PostCSS override is gone: Next.js 16 ships a fixed one.
+
+### Added
+- ESLint 10 with a configuration of its own, run by CI. There was none before, so `npm run lint` checked nothing. `eslint-config-next` is not used, as the plugins it brings do not support ESLint 10 yet; the Next.js, React Hooks and TypeScript rules are.
+
+### Fixed
+- What the new rules found: the search and actor fields follow the address without an extra render, and an unused import is gone.
+
 ## [1.1.7] - 2026-12-19
 
 ### Changed

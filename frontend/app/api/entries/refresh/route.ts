@@ -9,6 +9,6 @@ export async function POST(req: NextRequest) {
 /** Progress polling; the background run changes rows as it goes, so each poll also drops the public cache. */
 export async function GET(req: NextRequest) {
   const res = await proxyToBackend(req, "/api/entries/refresh");
-  if (res.ok) revalidateTag(ENTRIES_TAG);
+  if (res.ok) revalidateTag(ENTRIES_TAG, { expire: 0 });
   return res;
 }

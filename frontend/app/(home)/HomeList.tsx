@@ -108,6 +108,8 @@ function Found({ n, showReset, className }: { n: number; showReset: boolean; cla
         {t("home.found")}: <span className="font-display text-[13px] text-accent">{n}</span>
       </span>
       {showReset && (
+        // Not a Link: the list is filtered in the browser, without the framework's router
+        // eslint-disable-next-line @next/next/no-html-link-for-pages
         <a
           href="/"
           onClick={(e) => {
@@ -148,7 +150,7 @@ function EntryCard({ entry, countryNames, eager }: { entry: ListEntry; countryNa
             src={entry.posterUrl}
             alt={title}
             fill
-            priority={eager}
+            preload={eager}
             className="object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:group-hover:scale-100"
             sizes="104px"
           />

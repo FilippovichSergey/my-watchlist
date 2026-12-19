@@ -86,7 +86,7 @@ describe("proxyToBackend", () => {
     const headers = { ...fromOurPage, cookie, "content-type": "application/json" };
     await proxyToBackend(request("PATCH", headers, "{}"), "/api/entries/1", { method: "PATCH", forwardBody: true });
     expect(backend).toHaveBeenCalledTimes(2);
-    expect(revalidateTag).toHaveBeenCalledWith("entries");
+    expect(revalidateTag).toHaveBeenCalledWith("entries", { expire: 0 });
   });
 
   it("rejects a write from another origin despite a valid session", async () => {

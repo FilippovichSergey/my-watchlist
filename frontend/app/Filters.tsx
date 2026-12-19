@@ -16,7 +16,6 @@ import {
 import {
   EMPTY_FILTERS,
   activeFilterCount,
-  formatRatingRange,
   hasActiveFilters,
   nextRating,
   parseRatingRange,
@@ -171,13 +170,22 @@ export function SortSelect({ values, sheet = false }: { values: FilterValues; sh
   );
 }
 
+/** Text being typed. It starts over when the address changes without this field: reset, back and forward. */
+function useDraft(applied: string) {
+  const [draft, setDraft] = useState(applied);
+  const [seen, setSeen] = useState(applied);
+  if (seen !== applied) {
+    setSeen(applied);
+    setDraft(applied);
+  }
+  return [draft, setDraft] as const;
+}
+
 /** The six narrowing controls. In the bottom sheet (`sheet`) they sit in a two-column grid. */
 function FilterFields({ values, options, sheet = false }: { values: FilterValues; options: FilterOptions; sheet?: boolean }) {
   const t = useT();
   const { go, latest } = useFilterNavigation();
-  const [actor, setActor] = useState(values.actor);
-  // Reset (and back/forward navigation) change the URL without touching this field
-  useEffect(() => setActor(values.actor), [values.actor]);
+  const [actor, setActor] = useDraft(values.actor);
   const commitActor = () => actor.trim() !== values.actor && go({ actor: actor.trim() });
   const size = sheet ? 14 : 15;
   const wide = sheet ? "col-span-2" : "";
@@ -252,8 +260,7 @@ export function FilterPanel({ values, options }: { values: FilterValues; options
 export function SearchBar({ values }: { values: FilterValues }) {
   const t = useT();
   const { go } = useFilterNavigation();
-  const [q, setQ] = useState(values.q);
-  useEffect(() => setQ(values.q), [values.q]);
+  const [q, setQ] = useDraft(values.q);
   const commit = () => q.trim() !== values.q && go({ q: q.trim() });
   return (
     <div className="relative flex flex-1 items-center">
@@ -285,6 +292,7 @@ export function FilterSheet({ values, options, count }: { values: FilterValues; 
 
   useEffect(() => {
     if (!open) return;
+    const opener = trigger.current;
     // Focus moves into the sheet (its first field, not the Reset button) and comes back to the button that opened it
     panel.current?.querySelector<HTMLElement>("select, input")?.focus();
     const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -293,7 +301,7 @@ export function FilterSheet({ values, options, count }: { values: FilterValues; 
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
-      trigger.current?.focus();
+      opener?.focus();
     };
   }, [open]);
 

@@ -7,7 +7,7 @@ Live: https://my-watchlist-sf.vercel.app/ · Repo: https://github.com/Filippovic
 ## Stack
 
 - **Backend** (`backend/`) — Spring Boot 4.1 on Java 21, PostgreSQL + Flyway, Spring Security resource server that validates Google ID tokens, TMDB client.
-- **Frontend** (`frontend/`) — Next.js 15, Auth.js v5 (Google sign-in), Tailwind CSS.
+- **Frontend** (`frontend/`) — Next.js 16, Auth.js v5 (Google sign-in), Tailwind CSS.
 - **Data** — TMDB supplies title, poster, rating and the facts shown on a title page. The backend looks them up itself; the admin only picks a search result and adds the category, an optional 1–10 rating and feedback. All of that is public — there is no private field.
 
 ## What the site shows
@@ -28,7 +28,7 @@ Live: https://my-watchlist-sf.vercel.app/ · Repo: https://github.com/Filippovic
 
 ## Dependencies
 
-Spring Boot 4.1 (Spring Framework 7, Spring Security 7, Hibernate 7, Flyway 12, Jackson 3, Testcontainers 2) on Java 21; Next.js follows the 15.5 patch line. Keep both current — an early review of this project found the previous versions behind vendor advisories.
+Spring Boot 4.1 (Spring Framework 7, Spring Security 7, Hibernate 7, Flyway 12, Jackson 3, Testcontainers 2) on Java 21; Next.js 16 with React 19 and ESLint 10. Keep both current — an early review of this project found the previous versions behind vendor advisories.
 
 ## Local development
 

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // next dev would write an AGENTS.md into the project
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     // The optimizer is public and its work is the owner's to pay for, so it takes only what the pages ask
     // for: TMDB posters of the one size the backend serves (tmdb.image-base-url), in a few widths.

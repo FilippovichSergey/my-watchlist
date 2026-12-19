@@ -18,6 +18,8 @@ export function BackLink({ label }: { label: string }) {
     }
   }, []);
   return (
+    // Not a Link: the click goes back in history or to the remembered list address
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a
       href="/"
       onClick={(e) => {

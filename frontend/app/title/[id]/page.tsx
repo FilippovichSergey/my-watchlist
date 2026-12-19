@@ -53,7 +53,7 @@ export default async function TitlePage({ params }: Props) {
       <div className="flex flex-col sm:flex-row gap-8">
         <div className="relative w-full sm:w-64 aspect-[2/3] shrink-0 rounded-xl overflow-hidden bg-subtle">
           {entry.posterUrl && (
-            <Image src={entry.posterUrl} alt={title} fill className="object-cover" sizes="(max-width: 640px) 100vw, 256px" priority />
+            <Image src={entry.posterUrl} alt={title} fill className="object-cover" sizes="(max-width: 640px) 100vw, 256px" preload />
           )}
         </div>
         <div className="flex flex-col gap-4 min-w-0">

@@ -3,12 +3,16 @@
 import { useRouter } from "next/navigation";
 import { LOCALES, LOCALE_COOKIE, t, type Locale } from "@/lib/i18n";
 
+function remember(locale: Locale) {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export function LanguageSwitch({ locale }: { locale: Locale }) {
   const router = useRouter();
 
   function choose(next: Locale) {
     if (next === locale) return;
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    remember(next);
     router.refresh();
   }
 
