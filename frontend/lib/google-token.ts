@@ -7,21 +7,35 @@ export interface GoogleClient {
   clientSecret: string;
 }
 
-/**
- * The `exp` claim (Unix seconds) of an ID token, read without verifying the signature: the Spring
- * backend does the authoritative check, this only schedules renewal. Google's `expires_in` describes
- * the access token, so it must not be used for the ID token we actually forward.
- */
-export function idTokenExpiry(idToken: string | undefined): number | undefined {
-  if (!idToken) return undefined;
-  const parts = idToken.split(".");
-  if (parts.length !== 3) return undefined;
+/** The claims of an ID token, read without verifying the signature; null when it is missing or malformed. */
+function claims(idToken: string | undefined): Record<string, unknown> | null {
+  const parts = idToken?.split(".") ?? [];
+  if (parts.length !== 3) return null;
   try {
     const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-    return typeof payload.exp === "number" ? payload.exp : undefined;
+    return payload !== null && typeof payload === "object" ? payload : null;
   } catch {
-    return undefined;
+    return null;
   }
+}
+
+/**
+ * The `exp` claim (Unix seconds) of an ID token: the Spring backend does the authoritative check, this
+ * only schedules renewal. Google's `expires_in` describes the access token, so it must not be used for
+ * the ID token we actually forward.
+ */
+export function idTokenExpiry(idToken: string | undefined): number | undefined {
+  const exp = claims(idToken)?.exp;
+  return typeof exp === "number" ? exp : undefined;
+}
+
+/**
+ * Google's stable account id, the value ADMIN_GOOGLE_SUBS is compared with. It has to come from the ID
+ * token: the `sub` of the Auth.js session token is a random id that Auth.js makes up at each sign-in.
+ */
+export function idTokenSubject(idToken: string | undefined): string | undefined {
+  const sub = claims(idToken)?.sub;
+  return typeof sub === "string" && sub !== "" ? sub : undefined;
 }
 
 /** Exchanges the stored refresh token for a fresh Google ID token; marks the session on failure. */

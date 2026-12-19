@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { idTokenExpiry, refreshGoogleIdToken } from "./google-token";
+import { idTokenExpiry, idTokenSubject, refreshGoogleIdToken } from "./google-token";
 
 /**
  * Google accounts allowed to sign in, by stable account id (preferred) or by verified e-mail.
@@ -56,7 +56,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // The browser never sees the Google tokens, only whether they are still usable
       session.error = token.error;
       // Google's stable account id, shown on the admin page so it can be copied into ADMIN_GOOGLE_SUBS
-      if (session.user && token.sub) session.user.id = token.sub;
+      if (session.user) session.user.id = idTokenSubject(token.idToken) ?? "";
       return session;
     },
   },

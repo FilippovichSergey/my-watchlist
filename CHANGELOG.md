@@ -4,6 +4,21 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-19
+
+Addresses the security audit of 1.1.2 (no confirmed vulnerability, three open questions).
+
+### Fixed
+- The admin page showed a random id made up by Auth.js as the "Google account id". Copied into `ADMIN_GOOGLE_SUBS` as the README advises, it would have locked the owner out once the e-mail entry was removed. The id now comes from Google's ID token. An id copied from the page before this version must be replaced.
+
+### Changed
+- The backend keeps the list in memory and answers the public reads from it, ids that do not exist included, so anonymous requests can no longer keep the billed database awake. Every write through the application shows at once; a change made directly in the database shows after a restart or within six hours.
+- The public image optimizer accepts only TMDB posters of the size the site uses, in five widths and one quality, instead of any TMDB picture in 1,600 variants.
+- Other sites can no longer show the pages in a frame (`frame-ancestors 'none'`, `X-Frame-Options: DENY`).
+
+### Added
+- Tests for the list kept in memory and for the account id: 57 backend tests and 67 frontend tests in all.
+
 ## [1.1.2] - 2026-11-22
 
 Addresses `review/review_2026-11-22_v1.1.1.md`.

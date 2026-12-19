@@ -12,30 +12,60 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Service
 public class EntryService {
 
+    /**
+     * Every write in this application shows at once; the limit only matters for changes made past it
+     * (a restore with psql, a second instance during a deployment).
+     */
+    static final Duration MAX_AGE = Duration.ofHours(6);
+
+    /** The whole list as it was after {@code version} writes. */
+    private record Snapshot(long version, Instant readAt, List<EntryResponse> entries) {}
 
     private final EntryRepository repository;
     private final TmdbService tmdb;
     private final String imageBaseUrl;
+    private final Clock clock;
+    private final AtomicLong writes = new AtomicLong();
+    private volatile Snapshot snapshot;
 
-    public EntryService(EntryRepository repository, TmdbService tmdb, TmdbProperties props) {
+    public EntryService(EntryRepository repository, TmdbService tmdb, TmdbProperties props, Clock clock) {
         this.repository = repository;
         this.tmdb = tmdb;
         this.imageBaseUrl = props.imageBaseUrl();
+        this.clock = clock;
     }
 
+    /**
+     * The public reads come from memory: the database is billed while it is awake, so anonymous requests
+     * must not be able to keep it up. The version is taken before the query, so a list read while a write
+     * was being committed is never taken for a current one.
+     */
     public List<EntryResponse> findAll() {
-        return repository.findAllByOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
+        Snapshot current = snapshot;
+        long version = writes.get();
+        Instant now = clock.instant();
+        if (current == null || current.version() != version || !now.isBefore(current.readAt().plus(MAX_AGE))) {
+            current = new Snapshot(version, now,
+                    repository.findAllByOrderByCreatedAtDesc().stream().map(this::toResponse).toList());
+            snapshot = current;
+        }
+        return current.entries();
     }
 
+    /** Looked up in the same list, so an id that does not exist costs no query either. */
     public EntryResponse findOne(long id) {
-        return toResponse(load(id));
+        return findAll().stream().filter(e -> e.id() == id).findFirst().orElseThrow(EntryService::notFound);
     }
 
     /** Title, poster, rating and facts come from TMDB itself, so the client cannot store made-up metadata. */
@@ -50,13 +80,22 @@ public class EntryService {
         entry.setMyRating(request.myRating());
         entry.setReview(blankToNull(request.review()));
         applyFacts(entry, tmdb.details(request.mediaType(), request.tmdbId()));
-        return toResponse(repository.save(entry));
+        try {
+            return toResponse(repository.save(entry));
+        } finally {
+            writes.incrementAndGet();
+        }
     }
 
     /** The owner-editable part only: one statement over the owner's columns, TMDB facts are not written. */
     public EntryResponse update(long id, EntryUpdateRequest request) {
-        int updated = repository.updateOwnerFields(id, request.category(), request.myRating(),
-                blankToNull(request.review()), blankToNull(request.titleBe()), blankToNull(request.overviewBe()));
+        int updated;
+        try {
+            updated = repository.updateOwnerFields(id, request.category(), request.myRating(),
+                    blankToNull(request.review()), blankToNull(request.titleBe()), blankToNull(request.overviewBe()));
+        } finally {
+            writes.incrementAndGet();
+        }
         if (updated == 0) {
             throw notFound();
         }
@@ -72,9 +111,14 @@ public class EntryService {
         Entry entry = load(id);
         Entry facts = new Entry();
         applyFacts(facts, tmdb.details(entry.getMediaType(), entry.getTmdbId()));
-        int updated = repository.updateFacts(id, facts.getTitle(), facts.getOriginalTitle(), facts.getReleaseYear(),
-                facts.getCountries(), facts.getGenreIds(), facts.getCastNames(), facts.getOverview(),
-                facts.getPosterPath(), facts.getTmdbRating());
+        int updated;
+        try {
+            updated = repository.updateFacts(id, facts.getTitle(), facts.getOriginalTitle(), facts.getReleaseYear(),
+                    facts.getCountries(), facts.getGenreIds(), facts.getCastNames(), facts.getOverview(),
+                    facts.getPosterPath(), facts.getTmdbRating());
+        } finally {
+            writes.incrementAndGet();
+        }
         if (updated == 0) {
             throw notFound();
         }
@@ -82,7 +126,12 @@ public class EntryService {
     }
 
     public void delete(long id) {
-        repository.deleteById(load(id).getId());
+        long existing = load(id).getId();
+        try {
+            repository.deleteById(existing);
+        } finally {
+            writes.incrementAndGet();
+        }
     }
 
     private Entry load(long id) {

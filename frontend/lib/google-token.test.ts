@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { JWT } from "next-auth/jwt";
-import { idTokenExpiry, refreshGoogleIdToken } from "./google-token";
+import { idTokenExpiry, idTokenSubject, refreshGoogleIdToken } from "./google-token";
 
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const fakeIdToken = (payload: Record<string, unknown>) => `${b64({ alg: "RS256" })}.${b64(payload)}.signature`;
@@ -23,6 +23,19 @@ describe("idTokenExpiry", () => {
     expect(idTokenExpiry("not.a-jwt")).toBeUndefined();
     expect(idTokenExpiry("a.b.c")).toBeUndefined();
     expect(idTokenExpiry(fakeIdToken({ sub: "1" }))).toBeUndefined();
+  });
+});
+
+describe("idTokenSubject", () => {
+  it("reads Google's account id from the payload", () => {
+    expect(idTokenSubject(fakeIdToken({ sub: "112233445566778899000", exp: 1 }))).toBe("112233445566778899000");
+  });
+
+  it("is undefined when there is no usable id, so nothing misleading is shown", () => {
+    expect(idTokenSubject(undefined)).toBeUndefined();
+    expect(idTokenSubject("a.b.c")).toBeUndefined();
+    expect(idTokenSubject(fakeIdToken({ exp: 1 }))).toBeUndefined();
+    expect(idTokenSubject(fakeIdToken({ sub: 5 }))).toBeUndefined();
   });
 });
 
