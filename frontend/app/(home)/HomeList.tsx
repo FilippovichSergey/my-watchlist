@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useLocale, useT } from "../providers";
 import { FilterPanel, FilterSheet, SearchBar, SortSelect } from "../Filters";
 import { RememberListUrl } from "../RememberListUrl";
-import { categoryName, countryName, displayTitle } from "@/lib/catalog";
+import { categoryName, displayTitle } from "@/lib/catalog";
 import { hasActiveFilters, type FilterOptions } from "@/lib/filters";
 import { filterEntries, type ListEntry } from "@/lib/list";
 import { pushQuery, useQuery, valuesFromQuery } from "@/lib/query-store";
@@ -37,14 +37,13 @@ export function HomeList({
   initialQuery: string;
 }) {
   const t = useT();
-  const locale = useLocale();
   const query = useQuery(initialQuery);
   const values = useMemo(() => valuesFromQuery(query), [query]);
   const filtered = useMemo(() => filterEntries(entries, values), [entries, values]);
-  const shown = useMemo(
-    () => sortEntries(filtered, toSortKey(values.sort), locale, (e) => displayTitle(e, locale)),
-    [filtered, values.sort, locale]
-  );
+  const shown = useMemo(() => sortEntries(filtered, toSortKey(values.sort)), [filtered, values.sort]);
+
+  // Named by the server: browsers have no Belarusian country names and would show English ones
+  const countryNames = useMemo(() => new Map(options.countries.map((c) => [c.code, c.name])), [options.countries]);
 
   // Category, narrowing filters or search: anything that makes the list shorter than the whole
   const anythingActive = (values.category !== "" && values.category !== "ALL") || hasActiveFilters(values);
@@ -91,7 +90,7 @@ export function HomeList({
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4">
             {shown.map((entry, index) => (
-              <EntryCard key={entry.id} entry={entry} eager={index < 6} />
+              <EntryCard key={entry.id} entry={entry} countryNames={countryNames} eager={index < 6} />
             ))}
           </div>
         )}
@@ -127,14 +126,14 @@ function Found({ n, showReset, className }: { n: number; showReset: boolean; cla
 }
 
 /** `eager` marks the posters above the fold, which the browser then loads before anything else. */
-function EntryCard({ entry, eager }: { entry: ListEntry; eager: boolean }) {
+function EntryCard({ entry, countryNames, eager }: { entry: ListEntry; countryNames: Map<string, string>; eager: boolean }) {
   const t = useT();
   const locale = useLocale();
   const title = displayTitle(entry, locale);
   const facts = [
     entry.releaseYear,
     categoryName(entry.category, locale),
-    entry.countries.map((c) => countryName(c, locale)).join(", "),
+    entry.countries.map((c) => countryNames.get(c) ?? c).join(", "),
   ]
     .filter(Boolean)
     .join(" · ");

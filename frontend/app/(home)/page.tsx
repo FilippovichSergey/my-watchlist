@@ -1,10 +1,11 @@
 import { fetchPublicEntries } from "@/lib/backend";
 import { getLocale } from "@/lib/locale.server";
 import { t } from "@/lib/i18n";
-import { countryName, genreName } from "@/lib/catalog";
+import { countryName, displayTitle, genreName } from "@/lib/catalog";
 import type { Entry } from "@/lib/types";
 import { filtersFrom, queryWith, type FilterOptions } from "@/lib/filters";
 import { toListEntry } from "@/lib/list";
+import { titleRanks } from "@/lib/sort";
 import { HomeList, type Stat } from "./HomeList";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -41,6 +42,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .map((id) => ({ id, name: genreName(id, locale) }))
       .sort((a, b) => a.name.localeCompare(b.name, locale)),
   };
+  const ranks = titleRanks(entries, (e) => displayTitle(e, locale), locale);
   const inCategory = (c: string) => entries.filter((e) => e.category === c).length;
   const rated = entries.filter((e) => e.myRating != null);
   const average = rated.length ? (rated.reduce((sum, e) => sum + (e.myRating ?? 0), 0) / rated.length).toFixed(1) : "–";
@@ -54,7 +56,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <HomeList
-      entries={entries.map(toListEntry)}
+      entries={entries.map((e) => toListEntry(e, ranks.get(e.id) ?? 0))}
       options={options}
       stats={stats}
       unavailable={unavailable}

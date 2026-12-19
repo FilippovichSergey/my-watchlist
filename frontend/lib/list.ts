@@ -17,10 +17,13 @@ export type ListEntry = Pick<
   | "tmdbRating"
   | "myRating"
   | "createdAt"
->;
+> & {
+  /** Place in the alphabetical order of the displayed titles, see titleRanks. */
+  titleRank: number;
+};
 
 /** Drops the long texts (overviews, feedback): the whole list travels to the browser, where it is filtered. */
-export function toListEntry(e: Entry): ListEntry {
+export function toListEntry(e: Entry, titleRank: number): ListEntry {
   return {
     id: e.id,
     title: e.title,
@@ -35,6 +38,7 @@ export function toListEntry(e: Entry): ListEntry {
     tmdbRating: e.tmdbRating,
     myRating: e.myRating,
     createdAt: e.createdAt,
+    titleRank,
   };
 }
 

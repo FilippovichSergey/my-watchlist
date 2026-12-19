@@ -6,7 +6,7 @@ import type { Entry } from "./types";
 
 const entry = (id: number, over: Partial<ListEntry>): ListEntry => ({
   id, title: "Title " + id, originalTitle: null, titleBe: null, category: "SERIAL", releaseYear: 2024, countries: ["KR"],
-  genreIds: [18], cast: ["Kim A"], posterUrl: null, tmdbRating: 8, myRating: 8, createdAt: "2026-11-01T10:00:00Z", ...over,
+  genreIds: [18], cast: ["Kim A"], posterUrl: null, tmdbRating: 8, myRating: 8, createdAt: "2026-11-01T10:00:00Z", titleRank: 0, ...over,
 });
 const LIST = [
   entry(1, { category: "ANIME", countries: ["JP"], genreIds: [16], myRating: 9, tmdbRating: 8.5, title: "Akira", releaseYear: 1988 }),
@@ -48,7 +48,7 @@ describe("filterEntries", () => {
 describe("toListEntry", () => {
   it("keeps what the card and the filters need and drops the long texts", () => {
     const full = { ...entry(5, {}), tmdbId: 1, mediaType: "TV", overview: "long", overviewBe: "доўгі", review: "note" } as Entry;
-    const slim = toListEntry(full);
+    const slim = toListEntry(full, 0);
     expect(slim).toEqual(entry(5, {}));
     expect(Object.keys(slim)).not.toContain("overview");
   });

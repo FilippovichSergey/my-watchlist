@@ -10,6 +10,7 @@ Addresses the security audit of 1.1.2 (no confirmed vulnerability, three open qu
 
 ### Fixed
 - The admin page showed a random id made up by Auth.js as the "Google account id". Copied into `ADMIN_GOOGLE_SUBS` as the README advises, it would have locked the owner out once the e-mail entry was removed. The id now comes from Google's ID token. An id copied from the page before this version must be replaced.
+- Countries on the list cards were in English in the Belarusian UI since 1.1.0: the cards are drawn in the browser, and browsers have no Belarusian country names. The names now come from the server, and so does the alphabetical order, which browsers got wrong around "ё".
 
 ### Changed
 - The backend keeps the list in memory and answers the public reads from it, ids that do not exist included, so anonymous requests can no longer keep the billed database awake. Every write through the application shows at once; a change made directly in the database shows after a restart or within six hours.
@@ -17,7 +18,7 @@ Addresses the security audit of 1.1.2 (no confirmed vulnerability, three open qu
 - Other sites can no longer show the pages in a frame (`frame-ancestors 'none'`, `X-Frame-Options: DENY`).
 
 ### Added
-- Tests for the list kept in memory and for the account id: 57 backend tests and 67 frontend tests in all.
+- Tests for the list kept in memory and for the account id: 57 backend tests and 68 frontend tests in all.
 
 ## [1.1.2] - 2026-11-22
 

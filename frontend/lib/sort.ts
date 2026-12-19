@@ -15,10 +15,19 @@ export function byMyRatingDesc(a: Pick<Entry, "myRating">, b: Pick<Entry, "myRat
   return (b.myRating ?? -1) - (a.myRating ?? -1);
 }
 
-type Sortable = Pick<Entry, "myRating" | "createdAt" | "releaseYear" | "title" | "tmdbRating">;
+type Sortable = Pick<Entry, "myRating" | "createdAt" | "releaseYear" | "tmdbRating"> & { titleRank: number };
 
-/** A sorted copy; `titleOf` supplies the title as displayed (the Belarusian one in that UI). */
-export function sortEntries<T extends Sortable>(entries: T[], sort: SortKey, locale: string, titleOf: (e: T) => string = (e) => e.title): T[] {
+/**
+ * Each entry's place in the alphabet, worked out on the server: browsers do not know the Belarusian one
+ * (they put "ё" elsewhere), and the list must not change its order when the browser takes it over.
+ */
+export function titleRanks<T extends { id: number }>(entries: T[], titleOf: (e: T) => string, locale: string): Map<number, number> {
+  const sorted = [...entries].sort((a, b) => titleOf(a).localeCompare(titleOf(b), locale));
+  return new Map(sorted.map((e, rank) => [e.id, rank]));
+}
+
+/** A sorted copy. */
+export function sortEntries<T extends Sortable>(entries: T[], sort: SortKey): T[] {
   const list = [...entries];
   switch (sort) {
     case "newest":
@@ -27,7 +36,7 @@ export function sortEntries<T extends Sortable>(entries: T[], sort: SortKey, loc
     case "year":
       return list.sort((a, b) => (b.releaseYear ?? -1) - (a.releaseYear ?? -1));
     case "title":
-      return list.sort((a, b) => titleOf(a).localeCompare(titleOf(b), locale));
+      return list.sort((a, b) => a.titleRank - b.titleRank);
     case "tmdb":
       return list.sort((a, b) => (b.tmdbRating ?? -1) - (a.tmdbRating ?? -1));
     default:
