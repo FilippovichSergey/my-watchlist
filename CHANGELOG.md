@@ -4,6 +4,11 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.1.7] - 2026-12-19
+
+### Changed
+- The workflows use checkout 7.0.1, setup-java 6.3.0 and setup-node 7.2.0, which run on Node.js 24; version 4 targeted the retired Node.js 20. All of them are pinned to a commit, so a moved tag cannot change what runs, least of all in the backup job, which can write to the repository.
+
 ## [1.1.6] - 2026-12-19
 
 ### Added
