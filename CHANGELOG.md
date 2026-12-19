@@ -4,6 +4,12 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-19
+
+### Security
+- Frontend dependencies updated; `npm audit` went from 15 known vulnerabilities to none. Four of them were in packages of the site itself, the rest in build and test tools. Next.js 15.5.29 to 15.5.31, Vitest 5.1.2, Vite 8.4.4.
+- Next.js 15 pins an old PostCSS of its own (8.4.31), so `overrides` in `package.json` makes it use the project's. The override can go once Next.js ships a fixed one.
+
 ## [1.1.3] - 2026-12-19
 
 Addresses the security audit of 1.1.2 (no confirmed vulnerability, three open questions).
