@@ -4,6 +4,11 @@ All notable changes to My Watchlist are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [semantic versioning](https://semver.org/).
 
+## [1.1.5] - 2026-12-19
+
+### Security
+- Spring Boot 4.1.1 to 4.1.4. It brings Tomcat 11.0.30 and Jackson 3.1.9 and clears the 11 advisories the OSV database listed for the backend's 149 dependencies (four critical ones in Tomcat's own login and TLS features, which this backend does not use).
+
 ## [1.1.4] - 2026-12-19
 
 ### Security
@@ -24,7 +29,7 @@ Addresses the security audit of 1.1.2 (no confirmed vulnerability, three open qu
 - Other sites can no longer show the pages in a frame (`frame-ancestors 'none'`, `X-Frame-Options: DENY`).
 
 ### Added
-- Tests for the list kept in memory and for the account id: 57 backend tests and 68 frontend tests in all.
+- Tests for the list kept in memory and for the account id: 54 backend tests and 68 frontend tests in all.
 
 ## [1.1.2] - 2026-11-22
 
